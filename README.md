@@ -1,207 +1,151 @@
-<h1 align="center">stormy</h1>
+<h1 align="center">foggy</h1>
 
 <p align="center">
-Minimal, customizable, and neofetch-like weather CLI inspired by
-<a href="https://github.com/liveslol/rainy">rainy</a>, written in Go
+A tiny, dependency-free weather CLI for the terminal, written in Go.<br>
+Current conditions and a 3-day forecast with ASCII art, straight from
+<a href="https://open-meteo.com/">Open-Meteo</a> — no API key needed.
 </p>
 
 <div align="center">
-  <img src="./assets/ss.png" alt="screenshot" width="70%">
+  <img src="./assets/fog.png" alt="foggy current weather" width="70%">
 </div>
 
-<br>
+## About
 
-<p align="center">
-  <i>Featured on</i>
-</p>
-<p align="center">
-  <a href="https://terminaltrove.com/stormy/">
-    <img width="25%" alt="Terminal Trove logo" src="https://github.com/user-attachments/assets/f85b1470-a574-4bc2-b002-4e6dddb9e277" />
-  </a>
-</p>
+`foggy` is a minimal command-line weather tool. It looks up a city with the
+Open-Meteo geocoding API, fetches the weather, and prints a compact report next
+to ASCII art for the current conditions. The city is remembered between runs in
+a small TOML config file, so after the first setup a bare `foggy` is enough.
 
----
-
-## Motivation
-
-stormy’s idea, structure, and design are based off
-[rainy](https://github.com/liveslol/rainy), but it’s written in Go instead of
-Python.
-
-I built this because I really liked the concept of a Neofetch-style weather CLI.
-The simplicity and visual appeal of _rainy_ instantly clicked with me, and I
-wanted to recreate that experience in Go — partly for my own satisfaction and
-partly because I enjoy building clean CLI tools.
-
-## Features
-
-- Multiple weather providers: OpenMeteo (default, no API key required) and OpenWeatherMap
-- Current weather conditions with ASCII art representation
-- Temperature, wind, humidity, and precipitation information
-- Customizable units (metric, imperial, standard)
-- Local configuration file
-- Color support for terminals
-- Compact display mode
-- Works out of the box with OpenMeteo
-
----
+- No API key, no account, no runtime dependencies
+- Current weather or a 3-day forecast (`--forecast`)
+- ASCII art icons for clear, cloudy, foggy, rainy, snowy and stormy weather
+- Wind direction arrows, feels-like temperature and humidity
+- City saved to `~/.config/foggy/foggy.toml`
+- Single static binary built with the Go standard library
 
 ## Installation
 
-[![Packaging status](https://repology.org/badge/vertical-allrepos/stormy.svg)](https://repology.org/project/stormy/versions)
-
-### AUR
+### With `go install`
 
 ```bash
-yay -S stormy
+go install github.com/sajeremiah/foggy@latest
 ```
 
-### FreeBSD
+### From source
 
 ```bash
-pkg install stormy
+git clone https://github.com/sajeremiah/foggy.git
+cd foggy
+make build          # binary at ./bin/foggy
+make install        # copies to ~/.local/bin/foggy
 ```
 
-### Homebrew
+Or simply:
 
 ```bash
-brew install stormy
+go build -o bin/foggy .
 ```
-
-### Nix
-
-```bash
-nix profile install github:ashish0kumar/stormy#stormy
-```
-
-### Via `go install`
-
-```bash
-go install github.com/ashish0kumar/stormy@latest
-```
-
-### Build from Source
-
-```bash
-# Clone the repository
-git clone https://github.com/ashish0kumar/stormy.git
-cd stormy
-
-# Build the application
-go build
-
-# Move to a directory in your PATH
-sudo mv stormy /usr/local/bin/
-```
-
----
-
-## Configuration
-
-`stormy` follows the XDG Base Directory Specification for configuration files and will create a default configuration
-file on first run:
-
-- Linux/macOS: `~/.config/stormy/stormy.toml`
-- Windows: `%APPDATA%\stormy\stormy.toml`
-- Custom: Set `XDG_CONFIG_HOME` environment variable to override the default location
-
-### Configuration Options
-
-- `provider`: Weather data provider ("`OpenMeteo`" or "`OpenWeatherMap`"). Defaults to "`OpenMeteo`".
-- `api_key`: Your OpenWeatherMap API key.
-- `city`: The city for which to fetch weather data.
-- `units`: Units for temperature and wind speed (`metric`, `imperial` or
-  `standard`).
-- `showcityname`: Whether to display the city name (`true` or `false`).
-- `use_colors`: Enables and disables text colors (`true` or `false`).
-- `live_mode`: Enables the "live" mode — long-running mode with frequent polling, never stops (`true` or `false`).
-- `compact`: Use a more compact display format (`true` or `false`).
-
-### Example Config
-
-#### Default Configuration (OpenMeteo — No API Key Required)
-
-```toml
-provider = "OpenMeteo"
-api_key = ""
-city = "New Delhi"
-units = "metric"
-showcityname = false
-use_colors = false
-live_mode = false
-compact = false
-```
-
-#### OpenWeatherMap Configuration (Requires an API key from [OpenWeatherMap](https://openweathermap.org/api))
-
-```toml
-provider = "OpenWeatherMap"
-api_key = "your_openweathermap_api_key"
-city = "New Delhi"
-units = "metric"
-showcityname = false
-use_colors = false
-live_mode = false
-compact = false
-```
-
----
 
 ## Usage
 
 ```bash
-# Basic usage
-stormy
-
-# Specify city via command line
-stormy --city "New York"
-
-# Use imperial units
-stormy --units imperial
-
-# Use compact display mode
-stormy --compact
-
-# Show version
-stormy --version
-
-# Show help
-stormy --help
+foggy                          # weather for the saved city
+foggy --city "New York"        # set / change the city
+foggy --forecast               # 3-day forecast
+foggy --city "Tokyo" --forecast
+foggy --help
 ```
 
----
+On the very first run there is no saved city, so pass one explicitly:
 
-## Display Examples
+```bash
+foggy --city "Berlin"
+```
 
-| ![Base](./assets/base.png)       | ![Colored](./assets/colored.png)    |
-|----------------------------------|-------------------------------------|
-| ![Minimal](./assets/minimal.png) | ![1](./assets/1.png) |
-| ![4](./assets/4.png)             | ![3](./assets/3.png)                |
+The city is written to the config file automatically, and later runs can omit
+the flag.
 
----
+## Screenshots
 
-## Acknowledgements
+| Current weather | 3-day forecast |
+| --- | --- |
+| <img src="./assets/current.png" alt="current weather output"> | <img src="./assets/forecast.png" alt="3-day forecast output"> |
 
-- [OpenWeatherMap](https://openweathermap.org/) and [Open-Meteo](https://open-meteo.com/) for providing weather data
-- [rainy](https://github.com/liveslol/rainy) for the overall idea, structure, and
-  design of the project
-- [wttr.in](https://github.com/chubin/wttr.in?tab=readme-ov-file) for the ASCII
+## Output format
+
+### Current weather
+
+The left column is a 15×5 ASCII art icon for the current weather code. The
+right column shows the report:
+
+```
+     \   /     Berlin - 14:30
+      .-.      Temp: 12 (10)
+  -- (   ) --  Wind: 4.2 m/s ↗
+      '-'      Humidity: 78%
+     /   \     Weather: Clear Sky
+```
+
+| Field | Meaning |
+| --- | --- |
+| `<city> - <time>` | City name and observation time (`HH:MM`) |
+| `Temp: <t> (<feels>)` | Temperature and apparent (feels-like) temperature, °C |
+| `Wind: <speed> m/s <arrow>` | Wind speed and direction |
+| `Humidity: <n>%` | Relative humidity |
+| `Weather: <text>` | Human-readable condition, e.g. `Overcast` |
+
+### Forecast
+
+`--forecast` prints three blocks — one per day — with four time slots per day
+(00:00, 06:00, 12:00, 18:00). Each slot is a column of five lines:
+
+```
+Berlin - 00:00        Berlin - 06:00        Berlin - 12:00        Berlin - 18:00
+Temp: 9 (7)           Temp: 8 (6)           Temp: 13 (12)         Temp: 11 (10)
+Wind: 3.1 m/s →       Wind: 2.8 m/s ↗       Wind: 4.6 m/s ↑       Wind: 3.9 m/s ↖
+Humidity: 88%         Humidity: 90%         Humidity: 71%         Humidity: 79%
+☁️ Overcast           🌦️ Light Drizzle      ⛅ Partly Cloudy      🌧️ Moderate Rain
+```
+
+The forecast uses emoji icons instead of ASCII art so that three days fit in a
+narrow terminal.
+
+## Configuration
+
+The config is a plain TOML file created on first run:
+
+- Linux/macOS: `~/.config/foggy/foggy.toml`
+- Windows: `%USERPROFILE%\.config\foggy\foggy.toml`
+
+```toml
+city = "Berlin"
+```
+
+You normally don't need to edit it by hand — `foggy --city "..."` updates it for
+you.
+
+## Project structure
+
+```
+.
+├── main.go                  # CLI entry point: flags, config, dispatch
+├── internal/
+│   ├── config/config.go     # load/save ~/.config/foggy/foggy.toml
+│   ├── models/models.go     # weather codes: ASCII art, emoji, descriptions
+│   └── service/
+│       ├── service.go       # geocoding + Open-Meteo requests
+│       └── display.go       # current / forecast rendering
+├── assets/                  # README screenshots
+└── Makefile                 # build, run, install, uninstall
+```
+
+## Data sources
+
+- [Open-Meteo](https://open-meteo.com/) — forecast and geocoding APIs
+- [wttr.in](https://github.com/chubin/wttr.in) — inspiration for the ASCII
   weather icons
 
-## Contributing
+## License
 
-Contributions are always welcome! If you have ideas, bug reports, or want to submit code, please feel free to open an issue or a pull request.
-
-<br><br>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/catppuccin/catppuccin/main/assets/footers/gray0_ctp_on_line.svg?sanitize=true" alt="catppuccin" />
-</p>
-
-<p align="center">
-  <i><code>&copy 2025-present <a href="https://github.com/ashish0kumar">Ashish Kumar</a></code></i>
-</p>
-
-<div align="center">
-  <a href="https://github.com/ashish0kumar/stormy/blob/main/LICENSE"><img src="https://img.shields.io/github/license/ashish0kumar/stormy?style=for-the-badge&color=CBA6F7&logoColor=cdd6f4&labelColor=302D41" alt="LICENSE"></a>&nbsp;&nbsp;
-</div>
+No license file is present yet. All rights belong to the author.
